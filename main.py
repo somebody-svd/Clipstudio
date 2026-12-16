@@ -53,28 +53,8 @@ def process_video():
         "platform": platform
     })
 
-    content_type = data.get("content_type", "recorded")
-
-    if not video_url:
-        "platform": platform
-        return jsonify({
-            "error": "Debes introducir un enlace."
-        }), 400
-
-    if content_type not in ["recorded", "live"]:
-        return jsonify({
-            "error": "Tipo de contenido no válido."
-        }), 400
-
-    return jsonify({
-        "status": "received",
-        "message": "Solicitud recibida correctamente.",
-        "content_type": content_type,
-        "video_url": video_url
-    })
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
-
 
