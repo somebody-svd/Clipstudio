@@ -1,12 +1,13 @@
 
-from flask_cors import CORS
-
-CORS(app)
 
 
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
+
+from flask_cors import CORS
+
+CORS(app)
 
 @app.route("/", methods=["GET"])
 def home():
