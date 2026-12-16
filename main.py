@@ -19,9 +19,34 @@ def home():
 def health():
     return jsonify({"status": "ok"})
 
+
 @app.route("/ai-test", methods=["GET"])
 def ai_test():
     try:
+        api_key = os.environ.get("GEMINI_API_KEY")
+
+        if not api_key:
+            raise ValueError("Falta GEMINI_API_KEY en Render")
+
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents="Responde exactamente: Gemini conectado a ClipStudio."
+        )
+
+        return jsonify({
+            "status": "success",
+            "message": response.text
+        })
+
+    except Exception as error:
+        print("Error de Gemini:", str(error))
+        return jsonify({
+            "status": "error",
+            "message": "No se pudo conectar con Gemini."
+        }), 500
+
 api_key = os.environ.get("GEMINI_API_KEY")
 
 if not api_key:
