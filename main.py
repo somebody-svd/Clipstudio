@@ -22,13 +22,12 @@ def health():
 @app.route("/ai-test", methods=["GET"])
 def ai_test():
     try:
-        api_key = os.environ.get("GEMINI_API_KEY")
+api_key = os.environ.get("GEMINI_API_KEY")
 
 if not api_key:
     raise ValueError("Render no está encontrando GEMINI_API_KEY")
 
 client = genai.Client(api_key=api_key)
-
         response = client.models.generate_content(
             model="gemini-3.8-flash",
             contents="Responde exactamente: Gemini conectado a ClipStudio."
