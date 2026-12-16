@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from google import genai
 import os
-
+from urllib.parse import urlparse
 app = Flask(__name__)
 CORS(app)
 
@@ -51,10 +51,68 @@ def ai_test():
         }), 500
 
 
+
 @app.route("/process", methods=["POST"])
 def process_video():
     data = request.get_json(silent=True) or {}
     video_url = data.get("video_url", "").strip()
+
+    if not video_url:
+        return jsonify({
+            "error": "Debes introducir un enlace."
+        }), 400
+
+    parsed = urlparse(video_url)
+    host = (parsed.hostname or "").lower()
+
+    if host not in ["youtube.com", "www.youtube.com",
+                    "m.youtube.com", "youtu.be", "www.youtu.be"]:
+        return jsonify({
+            "error": "Por ahora ClipStudio analiza enlaces públicos de YouTube."
+        }), 400
+
+    try:
+        api_key = os.environ.get("GEMINI_API_KEY")
+
+        if not api_key:
+            raise ValueError("Falta GEMINI_API_KEY")
+
+        client = genai.Client(api_key=api_key)
+
+        interaction = client.interactions.create(
+            model="gemini-3.5-flash-lite",
+            input=[
+                {
+                    "type": "video",
+                    "uri": video_url,
+                    "processing": "agentic"
+                },
+                {
+                    "type": "text",
+                    "text": (
+                        "Analiza este video. Identifica los momentos "
+                        "más interesantes para crear clips cortos. "
+                        "Indica sus tiempos de inicio y final, "
+                        "qué sucede y por qué serían interesantes. "
+                        "No inventes tiempos si no puedes determinarlos."
+                    )
+                }
+            ]
+        )
+
+        return jsonify({
+            "status": "success",
+            "platform": "YouTube",
+            "analysis": interaction.output_text
+        })
+
+    except Exception as error:
+        print("Error analizando video:", str(error))
+
+        return jsonify({
+            "status": "error",
+            "message": "No se pudo analizar el video."
+        }), 500
 
     if not video_url:
         return jsonify({
