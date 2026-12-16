@@ -1,12 +1,9 @@
 
-
-
 from flask import Flask, request, jsonify
+from flask_cors import CORS
+import os
 
 app = Flask(__name__)
-
-from flask_cors import CORS
-
 CORS(app)
 
 @app.route("/", methods=["GET"])
@@ -14,7 +11,7 @@ def home():
     return jsonify({
         "app": "ClipStudio",
         "status": "online",
-        "message": "Servidor conectado correctamente"
+        "version": "2.0"
     })
 
 @app.route("/health", methods=["GET"])
@@ -24,18 +21,29 @@ def health():
 @app.route("/process", methods=["POST"])
 def process_video():
     data = request.get_json(silent=True) or {}
-    video_url = data.get("video_url")
+
+    video_url = data.get("video_url", "").strip()
+    content_type = data.get("content_type", "recorded")
 
     if not video_url:
-        return jsonify({"error": "Falta el enlace del video"}), 400
+        return jsonify({
+            "error": "Debes introducir un enlace."
+        }), 400
+
+    if content_type not in ["recorded", "live"]:
+        return jsonify({
+            "error": "Tipo de contenido no válido."
+        }), 400
 
     return jsonify({
         "status": "received",
-        "message": "Video recibido correctamente"
+        "message": "Solicitud recibida correctamente.",
+        "content_type": content_type,
+        "video_url": video_url
     })
 
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
+
 
