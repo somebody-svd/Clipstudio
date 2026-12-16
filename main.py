@@ -1,6 +1,7 @@
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from google import genai
 import os
 
 app = Flask(__name__)
@@ -11,13 +12,34 @@ def home():
     return jsonify({
         "app": "ClipStudio",
         "status": "online",
-        "version": "2.0"
+        "version": "3.0"
     })
 
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok"})
 
+@app.route("/ai-test", methods=["GET"])
+def ai_test():
+    try:
+        client = genai.Client()
+
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents="Responde exactamente: Gemini conectado a ClipStudio."
+        )
+
+        return jsonify({
+            "status": "success",
+            "message": response.text
+        })
+
+    except Exception as error:
+        print("Error de Gemini:", str(error))
+        return jsonify({
+            "status": "error",
+            "message": "No se pudo conectar con Gemini."
+        }), 500
 
 @app.route("/process", methods=["POST"])
 def process_video():
@@ -53,9 +75,7 @@ def process_video():
         "platform": platform
     })
 
-
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
-
 
