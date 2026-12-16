@@ -23,9 +23,26 @@ def process_video():
     data = request.get_json(silent=True) or {}
 
     video_url = data.get("video_url", "").strip()
+    platforms = {
+    "youtube.com": "YouTube",
+    "youtu.be": "YouTube",
+    "twitch.tv": "Twitch",
+    "kick.com": "Kick",
+    "tiktok.com": "TikTok",
+    "instagram.com": "Instagram",
+    "facebook.com": "Facebook"
+}
+
+platform = "Otra plataforma"
+
+for domain, name in platforms.items():
+    if domain in video_url.lower():
+        platform = name
+        break
     content_type = data.get("content_type", "recorded")
 
     if not video_url:
+        "platform": platform
         return jsonify({
             "error": "Debes introducir un enlace."
         }), 400
