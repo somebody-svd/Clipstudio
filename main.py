@@ -18,27 +18,41 @@ def home():
 def health():
     return jsonify({"status": "ok"})
 
+
 @app.route("/process", methods=["POST"])
 def process_video():
     data = request.get_json(silent=True) or {}
-
     video_url = data.get("video_url", "").strip()
+
+    if not video_url:
+        return jsonify({
+            "error": "Debes introducir un enlace."
+        }), 400
+
     platforms = {
-    "youtube.com": "YouTube",
-    "youtu.be": "YouTube",
-    "twitch.tv": "Twitch",
-    "kick.com": "Kick",
-    "tiktok.com": "TikTok",
-    "instagram.com": "Instagram",
-    "facebook.com": "Facebook"
-}
+        "youtube.com": "YouTube",
+        "youtu.be": "YouTube",
+        "twitch.tv": "Twitch",
+        "kick.com": "Kick",
+        "tiktok.com": "TikTok",
+        "instagram.com": "Instagram",
+        "facebook.com": "Facebook"
+    }
 
-platform = "Otra plataforma"
+    platform = "Otra plataforma"
 
-for domain, name in platforms.items():
-    if domain in video_url.lower():
-        platform = name
-        break
+    for domain, name in platforms.items():
+        if domain in video_url.lower():
+            platform = name
+            break
+
+    return jsonify({
+        "status": "received",
+        "message": "Solicitud recibida correctamente.",
+        "video_url": video_url,
+        "platform": platform
+    })
+
     content_type = data.get("content_type", "recorded")
 
     if not video_url:
