@@ -1,5 +1,8 @@
+
 flask
 flask-cors
 gunicorn
 imageio-ffmpeg
 google-genai
+faster-whisper
+
