@@ -7,6 +7,7 @@ import os
 app = Flask(__name__)
 CORS(app)
 
+
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -14,6 +15,7 @@ def home():
         "status": "online",
         "version": "3.0"
     })
+
 
 @app.route("/health", methods=["GET"])
 def health():
@@ -42,33 +44,12 @@ def ai_test():
 
     except Exception as error:
         print("Error de Gemini:", str(error))
+
         return jsonify({
             "status": "error",
             "message": "No se pudo conectar con Gemini."
         }), 500
 
-api_key = os.environ.get("GEMINI_API_KEY")
-
-if not api_key:
-    raise ValueError("Render no está encontrando GEMINI_API_KEY")
-
-client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents="Responde exactamente: Gemini conectado a ClipStudio."
-        )
-
-        return jsonify({
-            "status": "success",
-            "message": response.text
-        })
-
-    except Exception as error:
-        print("Error de Gemini:", str(error))
-        return jsonify({
-            "status": "error",
-            "message": "No se pudo conectar con Gemini."
-        }), 500
 
 @app.route("/process", methods=["POST"])
 def process_video():
@@ -103,6 +84,7 @@ def process_video():
         "video_url": video_url,
         "platform": platform
     })
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
