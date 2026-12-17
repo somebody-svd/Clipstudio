@@ -3,6 +3,8 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from google import genai
 import os
+import subprocess
+import imageio_ffmpeg
 from urllib.parse import urlparse
 app = Flask(__name__)
 CORS(app)
@@ -17,11 +19,31 @@ def home():
     })
 
 
-@app.route("/health", methods=["GET"])
-def health():
-    return jsonify({"status": "ok"})
+@app.route("/ffmpeg-test", methods=["GET"])
+def ffmpeg_test():
+    try:
+        ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
 
+        result = subprocess.run(
+            [ffmpeg_path, "-version"],
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
 
+        return jsonify({
+            "status": "success",
+            "message": "Motor FFmpeg preparado.",
+            "version": result.stdout.splitlines()[0]
+        })
+
+    except Exception as error:
+        print("Error de FFmpeg:", str(error))
+
+        return jsonify({
+            "status": "error",
+            "message": "No se pudo iniciar FFmpeg."
+        }), 500
 @app.route("/ai-test", methods=["GET"])
 def ai_test():
     try:
